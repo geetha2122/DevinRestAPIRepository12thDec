@@ -51,6 +51,16 @@ curl -X POST http://localhost:8000/employees \
   -d '{"name": "Alice Smith", "email": "alice@example.com", "department": "Engineering", "role": "Software Engineer", "salary": 95000}'
 ```
 
+## Streamlit UI
+
+With the API running, launch the web UI:
+
+```bash
+.venv/bin/streamlit run ui.py
+```
+
+It opens at http://localhost:8501 and provides tabs to list, add, update, and delete employees. Set the API URL in the sidebar if the backend runs elsewhere.
+
 ## Tests
 
 ```bash
