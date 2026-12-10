@@ -47,7 +47,7 @@ with add_tab:
         col1, col2 = st.columns(2)
         department = col1.text_input("Department")
         role = col2.text_input("Role")
-        salary = st.number_input("Salary", min_value=0.0, step=1000.0)
+        salary = st.number_input("Salary", min_value=0.01, step=1000.0)
         submitted = st.form_submit_button("Add Employee")
 
     if submitted:
@@ -71,7 +71,11 @@ with add_tab:
 with manage_tab:
     try:
         response = client.get("/employees")
-        employees = response.json() if response.status_code == 200 else []
+        if response.status_code == 200:
+            employees = response.json()
+        else:
+            api_error(response)
+            employees = []
     except httpx.RequestError as e:
         st.error(f"Cannot reach API at {api_url}: {e}")
         employees = []
@@ -95,7 +99,7 @@ with manage_tab:
             department = col1.text_input("Department", value=employee["department"])
             role = col2.text_input("Role", value=employee["role"])
             salary = st.number_input(
-                "Salary", min_value=0.0, step=1000.0, value=float(employee["salary"])
+                "Salary", min_value=0.01, step=1000.0, value=float(employee["salary"])
             )
             updated = st.form_submit_button("Update Employee")
 
@@ -118,7 +122,12 @@ with manage_tab:
                 st.error(f"Cannot reach API at {api_url}: {e}")
 
         st.subheader("Delete")
-        if st.button(f"🗑️ Delete employee {employee_id}", type="primary"):
+        confirm = st.checkbox(f"Confirm deletion of employee {employee_id}")
+        if st.button(
+            f"🗑️ Delete employee {employee_id}",
+            type="primary",
+            disabled=not confirm,
+        ):
             try:
                 response = client.delete(f"/employees/{employee_id}")
                 if response.status_code == 204:
