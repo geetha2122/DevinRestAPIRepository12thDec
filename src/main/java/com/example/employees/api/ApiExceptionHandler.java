@@ -1,5 +1,7 @@
 package com.example.employees.api;
 
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -38,6 +40,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public Map<String, List<ValidationError>> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        if (ex.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()) {
+            List<String> loc = new ArrayList<>(List.of("body"));
+            mismatch.getPath().forEach(ref -> loc.add(
+                    ref.getFieldName() != null ? ref.getFieldName() : String.valueOf(ref.getIndex())));
+            return Map.of("detail", List.of(new ValidationError(loc, "Invalid value type", "type_mismatch")));
+        }
         return Map.of("detail", List.of(
                 new ValidationError(List.of("body"), "Invalid or missing JSON body", "json_invalid")));
     }

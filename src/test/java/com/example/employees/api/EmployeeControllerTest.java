@@ -201,7 +201,8 @@ class EmployeeControllerTest {
         mvc.perform(post("/employees")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(employee(Map.of("name", value)))))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail[0].loc[1]").value("name"));
     }
 
     static Stream<Object> nonTextValues() {
