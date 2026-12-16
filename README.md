@@ -1,18 +1,22 @@
 # Employee Management API
 
-A CRUD REST API built with FastAPI for managing employees, with Pydantic validation and pytest unit tests.
+A CRUD REST API built with Java 17 and Spring Boot for managing employees, with Jakarta Bean Validation, a server-rendered web UI, and JUnit 5 tests.
 
-## Setup
+## Requirements
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
+- JDK 17 or newer (Maven is downloaded automatically by the Maven wrapper)
 
 ## Run
 
 ```bash
-.venv/bin/uvicorn app.main:app --reload
+./mvnw spring-boot:run
+```
+
+The server listens on port 8000 by default (override with the `PORT` environment variable). To build a runnable jar instead:
+
+```bash
+./mvnw package
+java -jar target/employee-management-api-1.0.0.jar
 ```
 
 ## API documentation
@@ -33,6 +37,8 @@ Interactive docs are generated automatically:
 | PUT | `/employees/{id}` | Update employee information (partial updates supported) |
 | DELETE | `/employees/{id}` | Delete an employee |
 
+Errors use the same shape as the previous FastAPI service: `404` returns `{"detail": "Employee 1 not found"}` and validation failures return `422` with `{"detail": [{"loc": ["body", "email"], "msg": "...", "type": "..."}]}`.
+
 ### Employee fields
 
 | Field | Type | Validation |
@@ -51,18 +57,31 @@ curl -X POST http://localhost:8000/employees \
   -d '{"name": "Alice Smith", "email": "alice@example.com", "department": "Engineering", "role": "Software Engineer", "salary": 95000}'
 ```
 
-## Streamlit UI
+## Web UI
 
-With the API running, launch the web UI:
+With the application running, open http://localhost:8000/ui. It provides tabs to list, add, update, and delete employees. The UI calls the REST API over HTTP; set the `UI_API_URL` environment variable if the API runs elsewhere (defaults to the same application).
+
+## Fetch users script
+
+Prints users from the public JSONPlaceholder and reqres.in APIs. Set `REQRES_API_KEY` to send an `x-api-key` header to reqres.in.
 
 ```bash
-.venv/bin/streamlit run ui.py
+./mvnw -q compile exec:java
 ```
-
-It opens at http://localhost:8501 and provides tabs to list, add, update, and delete employees. Set the API URL in the sidebar if the backend runs elsewhere.
 
 ## Tests
 
 ```bash
-.venv/bin/pytest -v
+./mvnw test
 ```
+
+## Project layout
+
+| Path | Description |
+|------|-------------|
+| `src/main/java/com/example/employees/api` | REST controller and error handling |
+| `src/main/java/com/example/employees/model` | Employee records and validation rules |
+| `src/main/java/com/example/employees/store` | Thread-safe in-memory employee store |
+| `src/main/java/com/example/employees/ui` | Thymeleaf web UI (`/ui`) |
+| `src/main/java/com/example/employees/users` | Public user API client and `FetchUsers` CLI |
+| `src/test/java` | JUnit 5 tests |
