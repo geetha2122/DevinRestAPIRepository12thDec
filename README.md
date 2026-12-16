@@ -12,7 +12,7 @@ A CRUD REST API built with Java 17 and Spring Boot for managing employees, with 
 ./mvnw spring-boot:run
 ```
 
-The server listens on port 8000 by default (override with the `PORT` environment variable). To build a runnable jar instead:
+The server listens on `127.0.0.1:8000` by default. Override the port with `PORT` and the bind address with `SERVER_ADDRESS` (for example `SERVER_ADDRESS=0.0.0.0` to accept remote connections; the API has no authentication). To build a runnable jar instead:
 
 ```bash
 ./mvnw package
