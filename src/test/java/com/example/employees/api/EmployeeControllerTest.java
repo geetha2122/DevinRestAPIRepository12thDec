@@ -195,6 +195,19 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$.detail[*].loc[1]", hasItem("email")));
     }
 
+    @ParameterizedTest
+    @MethodSource("nonTextValues")
+    void createEmployeeRejectsNonTextStrings(Object value) throws Exception {
+        mvc.perform(post("/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(employee(Map.of("name", value)))))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    static Stream<Object> nonTextValues() {
+        return Stream.of(123, 1.5, true);
+    }
+
     @Test
     void createEmployeeMalformedJson() throws Exception {
         mvc.perform(post("/employees")
