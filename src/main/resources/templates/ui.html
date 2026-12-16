@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Employee Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; color: #222; }
+        header { background: #1f3b57; color: #fff; padding: 16px 32px; }
+        header a { color: #cde; }
+        main { padding: 16px 32px; max-width: 1100px; }
+        nav a { display: inline-block; padding: 8px 16px; margin-right: 4px; border-radius: 6px 6px 0 0;
+                background: #eee; color: #222; text-decoration: none; }
+        nav a.active { background: #1f3b57; color: #fff; }
+        .panel { border-top: 3px solid #1f3b57; padding-top: 16px; }
+        .alert { padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+        .success { background: #e3f6e8; color: #1d6b32; }
+        .error { background: #fde8e8; color: #9b1c1c; }
+        .info { background: #e8f0fd; color: #1c4b9b; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+        form.employee { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; }
+        form.employee label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+        form.employee .full { grid-column: 1 / span 2; }
+        input { padding: 6px 8px; font-size: 14px; }
+        button { padding: 8px 16px; font-size: 14px; cursor: pointer; }
+        button.danger { background: #b42318; color: #fff; border: none; border-radius: 4px; }
+        h3 { margin-top: 28px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Employee Management</h1>
+    <div>Connected to <code th:text="${apiUrl}">http://localhost:8000</code> &middot;
+        <a th:href="${apiUrl + '/docs'}">API docs</a></div>
+</header>
+<main>
+    <nav>
+        <a th:href="@{/ui(tab='list')}" th:classappend="${tab == 'list'} ? 'active'">Employees</a>
+        <a th:href="@{/ui(tab='add')}" th:classappend="${tab == 'add'} ? 'active'">Add Employee</a>
+        <a th:href="@{/ui(tab='manage')}" th:classappend="${tab == 'manage'} ? 'active'">Manage Employee</a>
+    </nav>
+
+    <div class="panel">
+        <div th:if="${success}" class="alert success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+        <section th:if="${tab == 'list'}">
+            <a th:href="@{/ui(tab='list')}"><button type="button">Refresh</button></a>
+            <div th:if="${employees.isEmpty()}" class="alert info">No employees yet. Add one in the 'Add Employee' tab.</div>
+            <div th:unless="${employees.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Salary</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${employees}">
+                        <td th:text="${e.id}"></td>
+                        <td th:text="${e.name}"></td>
+                        <td th:text="${e.email}"></td>
+                        <td th:text="${e.department}"></td>
+                        <td th:text="${e.role}"></td>
+                        <td th:text="${#numbers.formatDecimal(e.salary, 1, 'COMMA', 2, 'POINT')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="alert success" th:text="${employees.size() + ' employee(s)'}"></div>
+            </div>
+        </section>
+
+        <section th:if="${tab == 'add'}">
+            <form class="employee" method="post" th:action="@{/ui/employees}">
+                <label class="full">Name <input name="name" required maxlength="100"></label>
+                <label class="full">Email <input name="email" type="text" inputmode="email" required></label>
+                <label>Department <input name="department" required maxlength="100"></label>
+                <label>Role <input name="role" required maxlength="100"></label>
+                <label class="full">Salary <input name="salary" type="number" min="0.01" step="any" required></label>
+                <div class="full"><button type="submit">Add Employee</button></div>
+            </form>
+        </section>
+
+        <section th:if="${tab == 'manage'}">
+            <div th:if="${employees.isEmpty()}" class="alert info">No employees to manage.</div>
+            <div th:unless="${employees.isEmpty()}">
+                <form method="get" th:action="@{/ui}">
+                    <input type="hidden" name="tab" value="manage">
+                    <label>Select an employee
+                        <select name="id" onchange="this.form.submit()">
+                            <option th:each="e : ${employees}" th:value="${e.id}"
+                                    th:selected="${selected != null && e.id == selected.id}"
+                                    th:text="${e.id + ' — ' + e.name + ' (' + e.email + ')'}"></option>
+                        </select>
+                    </label>
+                </form>
+
+                <div th:if="${selected != null}">
+                    <h3>Update</h3>
+                    <form class="employee" method="post" th:action="@{/ui/employees/{id}(id=${selected.id})}">
+                        <label class="full">Name <input name="name" th:value="${selected.name}" required maxlength="100"></label>
+                        <label class="full">Email <input name="email" type="text" inputmode="email" th:value="${selected.email}" required></label>
+                        <label>Department <input name="department" th:value="${selected.department}" required maxlength="100"></label>
+                        <label>Role <input name="role" th:value="${selected.role}" required maxlength="100"></label>
+                        <label class="full">Salary <input name="salary" type="number" min="0.01" step="any"
+                                                          th:value="${selected.salary}" required></label>
+                        <div class="full"><button type="submit">Update Employee</button></div>
+                    </form>
+
+                    <h3>Delete</h3>
+                    <form method="post" th:action="@{/ui/employees/{id}/delete(id=${selected.id})}">
+                        <label><input type="checkbox" name="confirm" value="true" required>
+                            <span th:text="${'Confirm deletion of employee ' + selected.id}"></span></label>
+                        <p><button class="danger" type="submit" th:text="${'Delete employee ' + selected.id}"></button></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>
