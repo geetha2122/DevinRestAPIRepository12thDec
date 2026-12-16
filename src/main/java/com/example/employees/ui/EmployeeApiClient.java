@@ -24,14 +24,14 @@ public class EmployeeApiClient {
         this.builder = builder;
     }
 
-    /** Uses {@code ui.api-url} if set, otherwise this application's own port. */
+    /** Uses {@code ui.api-url} if set, otherwise this application's own bind address and port. */
     public String baseUrl() {
         if (baseUrl == null) {
             String configured = environment.getProperty("ui.api-url", "");
             if (configured.isBlank()) {
                 String port = environment.getProperty("local.server.port",
                         environment.getProperty("server.port", "8000"));
-                configured = "http://localhost:" + port;
+                configured = "http://" + selfHost() + ":" + port;
             }
             baseUrl = configured.replaceAll("/+$", "");
         }
@@ -52,6 +52,14 @@ public class EmployeeApiClient {
 
     public void delete(int employeeId) {
         client().delete().uri("/employees/{id}", employeeId).retrieve().toBodilessEntity();
+    }
+
+    private String selfHost() {
+        String address = environment.getProperty("server.address", "");
+        if (address.isBlank() || address.equals("0.0.0.0") || address.equals("::")) {
+            return "127.0.0.1";
+        }
+        return address.contains(":") ? "[" + address + "]" : address;
     }
 
     private RestClient client() {
