@@ -71,10 +71,10 @@
         <section th:if="${tab == 'add'}">
             <form class="employee" method="post" th:action="@{/ui/employees}">
                 <label class="full">Name <input name="name" required maxlength="100"></label>
-                <label class="full">Email <input name="email" type="email" required></label>
+                <label class="full">Email <input name="email" type="text" inputmode="email" required></label>
                 <label>Department <input name="department" required maxlength="100"></label>
                 <label>Role <input name="role" required maxlength="100"></label>
-                <label class="full">Salary <input name="salary" type="number" min="0.01" step="0.01" required></label>
+                <label class="full">Salary <input name="salary" type="number" min="0.01" step="any" required></label>
                 <div class="full"><button type="submit">Add Employee</button></div>
             </form>
         </section>
@@ -97,10 +97,10 @@
                     <h3>Update</h3>
                     <form class="employee" method="post" th:action="@{/ui/employees/{id}(id=${selected.id})}">
                         <label class="full">Name <input name="name" th:value="${selected.name}" required maxlength="100"></label>
-                        <label class="full">Email <input name="email" type="email" th:value="${selected.email}" required></label>
+                        <label class="full">Email <input name="email" type="text" inputmode="email" th:value="${selected.email}" required></label>
                         <label>Department <input name="department" th:value="${selected.department}" required maxlength="100"></label>
                         <label>Role <input name="role" th:value="${selected.role}" required maxlength="100"></label>
-                        <label class="full">Salary <input name="salary" type="number" min="0.01" step="0.01"
+                        <label class="full">Salary <input name="salary" type="number" min="0.01" step="any"
                                                           th:value="${selected.salary}" required></label>
                         <div class="full"><button type="submit">Update Employee</button></div>
                     </form>
